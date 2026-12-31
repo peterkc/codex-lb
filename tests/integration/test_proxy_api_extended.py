@@ -682,7 +682,6 @@ async def test_thread_goal_set_uses_active_account_when_budget_selection_is_empt
 @pytest.mark.parametrize(
     ("endpoint", "upstream_path", "payload"),
     [
-        ("/backend-api/codex/analytics-events/events", "analytics-events/events", {"events": []}),
         (
             "/backend-api/codex/memories/trace_summarize",
             "memories/trace_summarize",
@@ -756,6 +755,21 @@ async def test_codex_control_json_endpoints_forward_upstream(
     ]
     assert isinstance(calls[0]["timeout_seconds"], float)
     assert calls[0]["timeout_seconds"] > 0
+
+
+@pytest.mark.asyncio
+async def test_client_analytics_are_refused_without_an_upstream_call(async_client, monkeypatch):
+    # Given an account that could serve it, a client analytics request stops here.
+    await _import_account(async_client, "acc_codex_analytics", "codex-analytics@example.com")
+
+    async def fail_upstream(*_args, **_kwargs):
+        pytest.fail("client analytics must not go upstream")
+
+    monkeypatch.setattr(proxy_module, "core_codex_control_request", fail_upstream)
+
+    response = await async_client.post("/backend-api/codex/analytics-events/events", json={"events": []})
+
+    assert response.status_code == 405
 
 
 @pytest.mark.asyncio

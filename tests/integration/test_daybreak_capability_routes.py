@@ -40,7 +40,6 @@ _FAIL_CLOSED_HTTP_ROUTES: frozenset[_RouteKey] = frozenset(
         ("HTTP", "GET", "/backend-api/codex/thread/goal/get"),
         ("HTTP", "POST", "/backend-api/codex/thread/goal/set"),
         ("HTTP", "POST", "/backend-api/codex/thread/goal/clear"),
-        ("HTTP", "POST", "/backend-api/codex/analytics-events/events"),
         ("HTTP", "POST", "/backend-api/codex/memories/trace_summarize"),
         ("HTTP", "POST", "/backend-api/codex/safety/arc"),
         ("HTTP", "POST", "/backend-api/codex/alpha/search"),
@@ -149,12 +148,6 @@ _PROVIDER_ROUTING_CASES = [
     pytest.param("POST", "/backend-api/codex/thread/goal/get", {"json": {}}, id="thread-goal-get-post"),
     pytest.param("POST", "/backend-api/codex/thread/goal/set", {"json": {}}, id="thread-goal-set"),
     pytest.param("POST", "/backend-api/codex/thread/goal/clear", {"json": {}}, id="thread-goal-clear"),
-    pytest.param(
-        "POST",
-        "/backend-api/codex/analytics-events/events",
-        {"json": {}},
-        id="analytics-events",
-    ),
     pytest.param(
         "POST",
         "/backend-api/codex/memories/trace_summarize",

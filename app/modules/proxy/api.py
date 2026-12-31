@@ -986,15 +986,8 @@ async def thread_goal_clear(
     return await _thread_goal_proxy(request, "clear", context, api_key)
 
 
-@router.post("/analytics-events/events")
-async def codex_analytics_events(
-    request: Request,
-    context: ProxyContext = Depends(get_proxy_context),
-    api_key: ApiKeyData | None = Security(validate_proxy_api_key),
-) -> Response:
-    return await _codex_control_proxy(request, "analytics-events/events", context, api_key)
-
-
+# This build has no /analytics-events/events route, so client analytics get a
+# 405 here and never reach chatgpt.com. Upstream codex-lb forwards them.
 @router.post("/memories/trace_summarize")
 async def codex_memories_trace_summarize(
     request: Request,
