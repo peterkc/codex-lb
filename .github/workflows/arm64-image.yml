@@ -1,0 +1,37 @@
+name: arm64 image
+# Builds linux/arm64 for prime-server from the pinned patched commit and pushes
+# it to GHCR. Patches on v1.24.0: upstream ec210c91, and no client analytics
+# forwarding.
+on:
+  push:
+    branches: [image/block-client-analytics-1.24.0]
+permissions: {}
+jobs:
+  image:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    env:
+      SOURCE: 743edaeb05935f38a90016aa94c3ef2df32eb22e
+      IMAGE: ghcr.io/peterkc/codex-lb:1.24.0-pk.743edaeb
+    steps:
+      - name: Fetch the pinned source commit
+        run: |
+          git init -q src
+          git -C src fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$SOURCE"
+          git -C src checkout -q FETCH_HEAD
+          test "$(git -C src rev-parse HEAD)" = "$SOURCE"
+      - name: Build
+        run: |
+          docker build --platform linux/arm64 \
+            --label org.opencontainers.image.source="https://github.com/${GITHUB_REPOSITORY}" \
+            --label org.opencontainers.image.revision="$SOURCE" \
+            -t "$IMAGE" src
+      - name: Push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+          docker image inspect "$IMAGE" --format '{{json .RepoDigests}}'
